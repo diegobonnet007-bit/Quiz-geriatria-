@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#0f766e">
 <meta name="description" content="Quiz di preparazione all'esame di Geriatria — 343 domande con spiegazioni e memo.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#edefea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Geriatria">
 <title>Quiz di Geriatria</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%23fff' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
@@ -534,6 +537,7 @@ function render(){
   A.firstChild&&A.firstChild.classList&&A.firstChild.classList.add("fade");
 }
 
+function offTxt(){return OFF?"\u2713 Pronto anche senza internet su questo dispositivo.":""}
 function home(){
   const h=S.h, seen=Object.keys(h).length, tot=Object.values(h).reduce((a,b)=>a+b,0);
   const cov=Math.round(seen/Q.length*100);
@@ -584,7 +588,7 @@ function home(){
     }).join("");
     out+='<p style="color:var(--faint);font-size:12px;margin:4px 4px 0">Ogni argomento parte con un set breve; tocca di nuovo per ripetere.</p>';
   }
-  out+='<p class="eyebrow" style="margin-top:22px">I tuoi progressi</p><p style="color:var(--muted);font-size:12.5px;line-height:1.5;margin:0 4px 8px">Si salvano da soli in questo browser. Per usarli su un altro dispositivo copia il codice e importalo lì.</p>'+
+  out+='<p class="eyebrow" style="margin-top:22px">I tuoi progressi</p><p style="color:var(--muted);font-size:12.5px;line-height:1.5;margin:0 4px 8px">Si salvano da soli in questo browser. Per usarli su un altro dispositivo copia il codice e importalo lì.</p><p id="off" style="color:var(--accent-ink);font-size:12.5px;font-weight:600;margin:0 4px 8px">'+offTxt()+'</p>'+
     '<div class="row"><button class="btn" onclick="backup()">Copia progressi</button><button class="btn" onclick="restore()">Importa progressi</button></div>';
   if(tot>0)out+='<button class="btn btn-ghost" style="margin-top:10px" onclick="resetH()">Azzera lo storico</button>';
   out+='<p class="foot">Le domande provengono dal file condiviso di Geriatria.<br>Le risposte seguono le evidenziazioni del file. Quelle con ⚠️ sono discutibili: controllale con le slide.</p>';
@@ -659,6 +663,10 @@ function result(){
 function resetH(){ if(window.confirm("Azzerare lo storico delle domande viste?")){localStorage.removeItem(LS);S.h={};render()} }
 
 window.resume=resume;window.editNote=editNote;window.backup=backup;window.restore=restore;window.set=set;window.start=start;window.startWrong=startWrong;window.pick=pick;window.commit=commit;window.next=next;window.resetH=resetH;window.confirmLeave=confirmLeave;
+let OFF=false;
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{OFF=true;const e=document.getElementById("off");if(e)e.textContent=offTxt()}).catch(()=>{});
+}
 initMarks();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 render();
